@@ -113,6 +113,21 @@ function Remove-LogonScreenReference([string[]]$Klids) {
     }
 }
 
+function Remove-LoadedFile([string]$Path) {
+    # Windows does not delete a layout DLL that is loaded, but renames it. Only
+    # the new name is deleted at the next restart, so a layout that is installed
+    # again before that keeps its DLL.
+    $old = "$Path.$([DateTime]::UtcNow.ToString('yyyyMMddHHmmssfff')).old"
+    Move-Item -LiteralPath $Path -Destination $old
+    if (-not ('KbdUninstall.Native' -as [type])) {
+        Add-Type -Namespace KbdUninstall -Name Native -MemberDefinition '[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] public static extern bool MoveFileEx(string existing, string replacement, int flags);'
+    }
+    # PowerShell turns $null into '' for a string parameter, which MoveFileEx refuses.
+    if (-not [KbdUninstall.Native]::MoveFileEx($old, [NullString]::Value, 4)) { # MOVEFILE_DELAY_UNTIL_REBOOT
+        Write-Step "  $old is left behind: Windows did not accept it for deletion at the next restart"
+    }
+}
+
 function Remove-LayoutFile([string]$Directory) {
     $target = Join-Path $Directory $LayoutFile
     if (-not (Test-Path -LiteralPath $target)) { return }
@@ -120,10 +135,7 @@ function Remove-LayoutFile([string]$Directory) {
         Remove-Item -LiteralPath $target -Force
         Write-Step "  deleted $target"
     } catch {
-        if (-not ('KbdUninstall.Native' -as [type])) {
-            Add-Type -Namespace KbdUninstall -Name Native -MemberDefinition '[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] public static extern bool MoveFileEx(string existing, string replacement, int flags);'
-        }
-        if (-not [KbdUninstall.Native]::MoveFileEx($target, $null, 4)) { throw "Cannot delete $target." } # MOVEFILE_DELAY_UNTIL_REBOOT
+        Remove-LoadedFile $target
         Write-Step "  $target is in use and will be deleted at the next restart"
     }
 }
@@ -155,7 +167,7 @@ function Invoke-ElevatedStep {
         if ($PSVersionTable.PSEdition -eq 'Core') { $exe = 'pwsh.exe' }
         $proc = Start-Process -FilePath (Join-Path $PSHOME $exe) -Verb RunAs -Wait -PassThru -ArgumentList @(
             '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$script`"", '-MachineOnly', '-LogFile', "`"$log`"")
-        if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log | ForEach-Object { Write-Host $_ } }
+        if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log -Encoding UTF8 | ForEach-Object { Write-Host $_ } }
         if ($proc.ExitCode -ne 0) { throw "The elevated uninstall step failed (exit code $($proc.ExitCode))." }
     } finally {
         Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue

@@ -49,8 +49,8 @@ en.MachineFailed=The keyboard layout could not be installed.
 ru.MachineFailed=Не удалось установить раскладку.
 en.UserFailed=The layout is installed, but it could not be added to your input methods. Add it in Settings > Time & language > Language & region > Russian > Keyboards.
 ru.UserFailed=Раскладка установлена, но не добавлена в ваши способы ввода. Добавьте её сами: Параметры > Время и язык > Язык и регион > Русский > Клавиатуры.
-en.UninstallFailed=The keyboard layout could not be removed completely. Run uninstall.cmd from the zip package to finish.
-ru.UninstallFailed=Не удалось полностью удалить раскладку. Чтобы закончить, запустите uninstall.cmd из zip-архива.
+en.UninstallFailed=The keyboard layout could not be removed completely. It stays in the list of installed apps, so you can try again.
+ru.UninstallFailed=Не удалось полностью удалить раскладку. Она осталась в списке установленных приложений, удаление можно повторить.
 
 [Files]
 Source: "{#PackageDir}\Install.ps1"; DestDir: "{app}"; Flags: ignoreversion
@@ -147,5 +147,7 @@ begin
   if not Started or (ResultCode <> 0) then begin
     Log(Format('Uninstall.ps1 failed, code %d', [ResultCode]));
     SuppressibleMsgBox(CustomMessage('UninstallFailed'), mbError, MB_OK, IDOK);
+    { Keeps the files and the entry, and returns an exit code other than 0. }
+    Abort;
   end;
 end;

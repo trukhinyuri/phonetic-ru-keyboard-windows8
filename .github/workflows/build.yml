@@ -133,11 +133,11 @@ jobs:
             if ((Get-FileHash "out\$file").Hash -ne $hash) { throw "$file does not match its checksum" }
           }
           $zip = Get-ChildItem out\*.zip
-          Expand-Archive $zip.FullName out\unpacked
-          Rename-Item "out\unpacked\$($zip.BaseName)" package
+          Expand-Archive $zip.FullName out
+          Rename-Item "out\$($zip.BaseName)" package
 
       - name: Install
-        run: .\out\unpacked\package\Install.ps1
+        run: cmd /c "out\package\install.cmd < nul"   # the pause at the end reads from nul
 
       - name: Check every key against macOS (installed, ToUnicodeEx)
         run: .\tests\Test-Layout.ps1 -Mode Installed
@@ -145,7 +145,8 @@ jobs:
       - name: Uninstall
         run: |
           $klid = (Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Control\Keyboard Layouts' | Where-Object { $_.GetValue('Layout File') -eq 'kbdrumph.dll' }).PSChildName
-          .\out\unpacked\package\Uninstall.ps1
+          cmd /c "out\package\uninstall.cmd < nul"
+          if ($LASTEXITCODE) { throw "uninstall.cmd returned $LASTEXITCODE" }
           if (Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Control\Keyboard Layouts' | Where-Object { $_.GetValue('Layout File') -eq 'kbdrumph.dll' }) { throw 'Layout still registered after uninstall.' }
           $left = @(foreach ($lang in Get-WinUserLanguageList) { $lang.InputMethodTips | Where-Object { $_ -like "*:$klid" } })
           if ($left.Count) { throw "Input methods left after uninstall: $($left -join ', ')" }
