@@ -14,7 +14,7 @@
 #endif
 
 #define AppName "Russian - QWERTY (Mac) keyboard layout"
-#define AppUrl "https://github.com/trukhinyuri/phonetic-ru-keyboard-windows8"
+#define AppUrl "https://github.com/trukhinyuri/russian-phonetic-keyboard-windows"
 
 [Setup]
 AppId={{BACEDB74-F1BA-4600-8E29-C74C7D45E3A7}

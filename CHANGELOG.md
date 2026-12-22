@@ -17,6 +17,8 @@
   were installed and tested. Releases carry a signed build provenance.
 - `tests/check-macos.swift` compares the test data with the layout on a Mac.
 - The layout chart shows the Latin key of each letter.
+- The repository is now called `russian-phonetic-keyboard-windows`. Links to the
+  old name, `phonetic-ru-keyboard-windows8`, still work.
 - The layout itself has not changed.
 
 ## 2.0.0 – 2026-10-25

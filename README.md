@@ -1,6 +1,6 @@
 # Russian – QWERTY (Mac) keyboard layout for Windows
 
-[![build](https://github.com/trukhinyuri/phonetic-ru-keyboard-windows8/actions/workflows/build.yml/badge.svg)](https://github.com/trukhinyuri/phonetic-ru-keyboard-windows8/actions/workflows/build.yml)
+[![build](https://github.com/trukhinyuri/russian-phonetic-keyboard-windows/actions/workflows/build.yml/badge.svg)](https://github.com/trukhinyuri/russian-phonetic-keyboard-windows/actions/workflows/build.yml)
 
 Apple's macOS **Russian – QWERTY** layout (called **Russian – Phonetic** before
 macOS renamed it; `com.apple.keylayout.Russian-Phonetic`) for Windows 10 and
@@ -10,7 +10,7 @@ combination and the Mac Caps Lock behaviour are the same as on a Mac:
 
 Microsoft's own layout tool cannot build for ARM64, so here one `.klc` source is
 compiled to a native DLL for each architecture.
-[Every build](https://github.com/trukhinyuri/phonetic-ru-keyboard-windows8/actions/workflows/build.yml)
+[Every build](https://github.com/trukhinyuri/russian-phonetic-keyboard-windows/actions/workflows/build.yml)
 is installed on x64 and ARM64 Windows, which then has to type the right character
 for every key.
 
@@ -24,7 +24,7 @@ Shift+AltGr / AltGr, the Mac Option layer.*
 ## Install
 
 1. Download `kbdrumph-<version>-setup.exe` from the
-   [latest release](https://github.com/trukhinyuri/phonetic-ru-keyboard-windows8/releases/latest)
+   [latest release](https://github.com/trukhinyuri/russian-phonetic-keyboard-windows/releases/latest)
    and run it. Approve the administrator prompt. The program is not code-signed:
    if Windows shows *Windows protected your PC*, choose *More info > Run anyway*.
 2. Switch layouts with **Win+Space**. The layout is listed under Russian as
@@ -174,7 +174,7 @@ against macOS. Clean x64 and ARM64 machines then take the built files, install
 the layout, check it again through `ToUnicodeEx`, uninstall it, and do the same
 with the setup program. A `v*` tag publishes the same files with a signed build
 provenance, which
-`gh attestation verify <file> --repo trukhinyuri/phonetic-ru-keyboard-windows8`
+`gh attestation verify <file> --repo trukhinyuri/russian-phonetic-keyboard-windows`
 checks.
 
 The MSKLC comparison does not run in CI, because MSKLC cannot be redistributed.
@@ -215,7 +215,7 @@ Microsoft.
 как и на Mac: для них переключитесь на английскую.
 
 **Установка:** скачайте `kbdrumph-<версия>-setup.exe` из раздела
-[Releases](https://github.com/trukhinyuri/phonetic-ru-keyboard-windows8/releases/latest),
+[Releases](https://github.com/trukhinyuri/russian-phonetic-keyboard-windows/releases/latest),
 запустите и подтвердите запрос администратора. У программы нет цифровой подписи.
 Если Windows покажет окно «Система Windows защитила ваш компьютер», нажмите
 *Подробнее > Выполнить в любом случае*. При включённом Smart App Control Windows
