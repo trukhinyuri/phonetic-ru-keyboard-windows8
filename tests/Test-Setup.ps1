@@ -74,13 +74,13 @@ function Get-PendingDelete {
     @($pending | Where-Object { $_ -like "*\$LayoutFile*" })
 }
 
-Add-Type -Namespace KbdTest -Name Native -MemberDefinition @'
+Add-Type -Namespace KbdSetupTest -Name Native -MemberDefinition @'
 [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] public static extern IntPtr LoadLibraryEx(string file, IntPtr reserved, uint flags);
 [DllImport("kernel32.dll", SetLastError = true)] public static extern bool FreeLibrary(IntPtr module);
 '@
 function Open-LayoutDll {
     # Keeps the DLL loaded, as a running application does.
-    $module = [KbdTest.Native]::LoadLibraryEx((Join-Path $env:windir "System32\$LayoutFile"), [IntPtr]::Zero, 1) # DONT_RESOLVE_DLL_REFERENCES
+    $module = [KbdSetupTest.Native]::LoadLibraryEx((Join-Path $env:windir "System32\$LayoutFile"), [IntPtr]::Zero, 1) # DONT_RESOLVE_DLL_REFERENCES
     if ($module -eq [IntPtr]::Zero) { throw 'The installed layout DLL could not be loaded.' }
     $module
 }
@@ -148,7 +148,7 @@ foreach ($dll in $dlls.Keys) {
 $module = Open-LayoutDll
 $pending = @(Get-PendingDelete).Count
 $code = Invoke-Setup
-$null = [KbdTest.Native]::FreeLibrary($module)
+$null = [KbdSetupTest.Native]::FreeLibrary($module)
 Assert ($code -eq 0) "a second setup returns 0 (got $code)"
 foreach ($dll in $dlls.Keys) { Assert ((Get-FileHash $dll).Hash -eq (Get-FileHash $dlls[$dll]).Hash) "$dll is replaced" }
 Assert (@(Get-PendingDelete).Count -gt $pending) 'the DLL that was loaded is deleted at the next restart'
@@ -179,7 +179,7 @@ Assert (@(Get-AppEntry).Count -eq 0) 'the installed app is gone'
 Assert (@(Get-LayoutDll).Count -eq 0) 'no layout DLL is left under its own name'
 Assert (@(Get-PendingDelete).Count -gt $pending) 'the DLL that was loaded is deleted at the next restart'
 Assert (-not (Get-PendingDelete | Where-Object { $_ -like "*\$LayoutFile" })) 'a layout that is installed again before the restart keeps its DLL'
-$null = [KbdTest.Native]::FreeLibrary($module)
+$null = [KbdSetupTest.Native]::FreeLibrary($module)
 foreach ($dll in $dlls.Keys) { Remove-Item -LiteralPath "$dll.test" -ErrorAction SilentlyContinue }
 
 Write-Host 'PASS: setup program' -ForegroundColor Green
