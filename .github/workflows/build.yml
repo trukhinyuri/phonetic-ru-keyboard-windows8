@@ -15,7 +15,9 @@ concurrency:
 
 # The variables LINUX_RUNNER and WINDOWS_RUNNER move the owner's own changes to
 # the owner's machines, for example ["self-hosted", "Linux", "ARM64"]. Without
-# them, and for everybody else's changes, GitHub's machines do the work.
+# them, and for everybody else's changes, GitHub's machines do the work. A fork
+# can edit this file, so what keeps its code away from the owner's machines is
+# outside it: runs from forks wait for approval, and those machines refuse them.
 jobs:
   lint:
     runs-on: ${{ fromJSON(github.actor == github.repository_owner && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.LINUX_RUNNER || '"ubuntu-latest"') }}
@@ -177,4 +179,15 @@ jobs:
             *.zip
             *-setup.exe
       - name: Publish the release
-        run: gh release create "$GITHUB_REF_NAME" ./*.zip ./*.zip.sha256 ./*-setup.exe ./*-setup.exe.sha256 --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+        run: |
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME"
+          cat > notes.md <<END
+          1. Download the \`setup.exe\` below and run it. It is not code-signed: if Windows shows "Windows protected your PC", choose *More info > Run anyway*.
+          2. Switch to *Russian - QWERTY (Mac)* with **Win+Space**.
+
+          The zip holds the same files and scripts that you can read first. [What changed]($url/CHANGELOG.md) · [По-русски]($url/README.md#по-русски)
+
+          ![The layout]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/raw/$GITHUB_REF_NAME/docs/layout.svg)
+          END
+          gh release create "$GITHUB_REF_NAME" ./*.zip ./*.zip.sha256 ./*-setup.exe ./*-setup.exe.sha256 --repo "$GITHUB_REPOSITORY" \
+            --title "Russian - QWERTY (Mac) ${GITHUB_REF_NAME#v}" --notes-file notes.md --generate-notes --verify-tag

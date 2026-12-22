@@ -156,11 +156,13 @@ builds all architectures once, compares their tables and checks every key
 against macOS. Clean x64 and ARM64 machines then take the built files, install
 the layout, check it again through `ToUnicodeEx`, uninstall it, and do the same
 with the setup program. A `v*` tag publishes the same files with a signed build
-provenance, which `gh attestation verify <file> --repo
-trukhinyuri/phonetic-ru-keyboard-windows8` checks. The MSKLC comparison does not run in CI, because MSKLC
-cannot be redistributed. After changing `tools/KbdLayout.psm1`, install MSKLC
-from Microsoft and run `tests\Test-Tables.ps1 -KbdUtool <path to kbdutool.exe>`
-locally.
+provenance, which
+`gh attestation verify <file> --repo trukhinyuri/phonetic-ru-keyboard-windows8`
+checks.
+
+The MSKLC comparison does not run in CI, because MSKLC cannot be redistributed.
+After changing `tools/KbdLayout.psm1`, install MSKLC from Microsoft and run
+`tests\Test-Tables.ps1 -KbdUtool <path to kbdutool.exe>` locally.
 
 ## History
 

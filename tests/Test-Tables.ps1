@@ -47,7 +47,7 @@ $runnable = @{ arm64 = @('arm64', 'amd64', 'x86', 'wow64'); amd64 = @('amd64', '
 $testDir = Join-Path $OutDir 'test'
 $source = Join-Path $root 'tools\kbddump\kbddump.c'
 
-function Build-KbdDump([string]$t) {
+function New-KbdDump([string]$t) {
     $dir = Join-Path $testDir $t
     $null = New-Item -ItemType Directory -Force -Path $dir
     $exe = Join-Path $dir 'kbddump.exe'
@@ -108,7 +108,7 @@ foreach ($t in $Target) {
     if ($runnable -notcontains $t) { Write-Warning "[$t] skipped: a $hostArch host cannot load $t DLLs"; continue }
     $dll = Join-Path $OutDir "bin\$t\$name.dll"
     if (-not (Test-Path $dll)) { throw "Missing $dll - run build.ps1 first." }
-    $dumpers[$t] = Build-KbdDump $t
+    $dumpers[$t] = New-KbdDump $t
     $dumps[$t] = Get-Dump $dumpers[$t] $dll
     [IO.File]::WriteAllText((Join-Path $testDir "$t\tables.txt"), $dumps[$t])
     Write-Host "[$t] dumped $(($dumps[$t] -split "`n").Count) lines"
