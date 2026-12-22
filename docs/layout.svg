@@ -2,13 +2,14 @@
 <style>
   svg { --bg: #ffffff; --key: #f3f4f6; --edge: #c9ccd1; --ink: #1f2328; --dim: #6e7781; --accent: #b4235a; }
   @media (prefers-color-scheme: dark) { svg { --bg: #0d1117; --key: #1c2128; --edge: #3d444d; --ink: #e6edf3; --dim: #8b949e; --accent: #f778ba; } }
-  .bg { fill: var(--bg); } .key { fill: var(--key); stroke: var(--edge); stroke-width: 1; } .iso { stroke-dasharray: 4 3; }
-  text { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; fill: var(--ink); }
-  .big { font-size: 20px; } .mid { font-size: 15px; } .alt { font-size: 13px; fill: var(--accent); } .lbl { font-size: 11px; fill: var(--dim); }
+  .bg { fill: #ffffff; fill: var(--bg); } .key { fill: #f3f4f6; fill: var(--key); stroke: #c9ccd1; stroke: var(--edge); stroke-width: 1; } .iso { stroke-dasharray: 4 3; }
+  text { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; fill: #1f2328; fill: var(--ink); }
+  .big { font-size: 20px; } .mid { font-size: 15px; } .alt { font-size: 13px; fill: #b4235a; fill: var(--accent); } .lbl { font-size: 11px; fill: #6e7781; fill: var(--dim); }
 </style>
 <rect class="bg" x="0" y="0" width="872" height="346" rx="10"/>
 <rect class="key" x="16" y="16" width="52" height="52" rx="6"/>
-<text class="big" x="24" y="46">Щ</text>
+<text class="big" x="24" y="41">Щ</text>
+<text class="lbl" x="24" y="59">`</text>
 <text class="alt" x="61" y="35" text-anchor="end">`</text>
 <text class="alt" x="61" y="58" text-anchor="end">†</text>
 <rect class="key" x="72" y="16" width="52" height="52" rx="6"/>
@@ -62,11 +63,13 @@
 <text class="alt" x="621" y="35" text-anchor="end">}</text>
 <text class="alt" x="621" y="58" text-anchor="end">]</text>
 <rect class="key" x="632" y="16" width="52" height="52" rx="6"/>
-<text class="big" x="640" y="46">Ь</text>
+<text class="big" x="640" y="41">Ь</text>
+<text class="lbl" x="640" y="59">-</text>
 <text class="alt" x="677" y="35" text-anchor="end">—</text>
 <text class="alt" x="677" y="58" text-anchor="end">-</text>
 <rect class="key" x="688" y="16" width="52" height="52" rx="6"/>
-<text class="big" x="696" y="46">Ъ</text>
+<text class="big" x="696" y="41">Ъ</text>
+<text class="lbl" x="696" y="59">=</text>
 <text class="alt" x="733" y="35" text-anchor="end">+</text>
 <text class="alt" x="733" y="58" text-anchor="end">=</text>
 <rect class="key" x="744" y="16" width="108" height="52" rx="6"/>
@@ -74,92 +77,114 @@
 <rect class="key" x="16" y="72" width="80" height="52" rx="6"/>
 <text class="lbl" x="23" y="115">Tab</text>
 <rect class="key" x="100" y="72" width="52" height="52" rx="6"/>
-<text class="big" x="108" y="102">Я</text>
+<text class="big" x="108" y="97">Я</text>
+<text class="lbl" x="108" y="115">Q</text>
 <text class="alt" x="145" y="91" text-anchor="end">±</text>
 <text class="alt" x="145" y="114" text-anchor="end">¬</text>
 <rect class="key" x="156" y="72" width="52" height="52" rx="6"/>
-<text class="big" x="164" y="102">Ш</text>
+<text class="big" x="164" y="97">Ш</text>
+<text class="lbl" x="164" y="115">W</text>
 <text class="alt" x="201" y="91" text-anchor="end">Щ</text>
 <text class="alt" x="201" y="114" text-anchor="end">щ</text>
 <rect class="key" x="212" y="72" width="52" height="52" rx="6"/>
-<text class="big" x="220" y="102">Е</text>
+<text class="big" x="220" y="97">Е</text>
+<text class="lbl" x="220" y="115">E</text>
 <text class="alt" x="257" y="91" text-anchor="end">Ё</text>
 <text class="alt" x="257" y="114" text-anchor="end">ё</text>
 <rect class="key" x="268" y="72" width="52" height="52" rx="6"/>
-<text class="big" x="276" y="102">Р</text>
+<text class="big" x="276" y="97">Р</text>
+<text class="lbl" x="276" y="115">R</text>
 <text class="alt" x="313" y="91" text-anchor="end">®</text>
 <text class="alt" x="313" y="114" text-anchor="end">₽</text>
 <rect class="key" x="324" y="72" width="52" height="52" rx="6"/>
-<text class="big" x="332" y="102">Т</text>
+<text class="big" x="332" y="97">Т</text>
+<text class="lbl" x="332" y="115">T</text>
 <text class="alt" x="369" y="91" text-anchor="end">Ћ</text>
 <text class="alt" x="369" y="114" text-anchor="end">ћ</text>
 <rect class="key" x="380" y="72" width="52" height="52" rx="6"/>
-<text class="big" x="388" y="102">Ы</text>
+<text class="big" x="388" y="97">Ы</text>
+<text class="lbl" x="388" y="115">Y</text>
 <text class="alt" x="425" y="114" text-anchor="end">™</text>
 <rect class="key" x="436" y="72" width="52" height="52" rx="6"/>
-<text class="big" x="444" y="102">У</text>
+<text class="big" x="444" y="97">У</text>
+<text class="lbl" x="444" y="115">U</text>
 <text class="alt" x="481" y="91" text-anchor="end">Ў</text>
 <text class="alt" x="481" y="114" text-anchor="end">ў</text>
 <rect class="key" x="492" y="72" width="52" height="52" rx="6"/>
-<text class="big" x="500" y="102">И</text>
+<text class="big" x="500" y="97">И</text>
+<text class="lbl" x="500" y="115">I</text>
 <text class="alt" x="537" y="91" text-anchor="end">І</text>
 <text class="alt" x="537" y="114" text-anchor="end">і</text>
 <rect class="key" x="548" y="72" width="52" height="52" rx="6"/>
-<text class="big" x="556" y="102">О</text>
+<text class="big" x="556" y="97">О</text>
+<text class="lbl" x="556" y="115">O</text>
 <text class="alt" x="593" y="91" text-anchor="end">‘</text>
 <text class="alt" x="593" y="114" text-anchor="end">«</text>
 <rect class="key" x="604" y="72" width="52" height="52" rx="6"/>
-<text class="big" x="612" y="102">П</text>
+<text class="big" x="612" y="97">П</text>
+<text class="lbl" x="612" y="115">P</text>
 <text class="alt" x="649" y="91" text-anchor="end">’</text>
 <text class="alt" x="649" y="114" text-anchor="end">»</text>
 <rect class="key" x="660" y="72" width="52" height="52" rx="6"/>
-<text class="big" x="668" y="102">Ю</text>
+<text class="big" x="668" y="97">Ю</text>
+<text class="lbl" x="668" y="115">[</text>
 <text class="alt" x="705" y="91" text-anchor="end">”</text>
 <text class="alt" x="705" y="114" text-anchor="end">“</text>
 <rect class="key" x="716" y="72" width="52" height="52" rx="6"/>
-<text class="big" x="724" y="102">Ж</text>
+<text class="big" x="724" y="97">Ж</text>
+<text class="lbl" x="724" y="115">]</text>
 <text class="alt" x="761" y="91" text-anchor="end">Џ</text>
 <text class="alt" x="761" y="114" text-anchor="end">џ</text>
 <rect class="key" x="772" y="72" width="80" height="52" rx="6"/>
-<text class="big" x="780" y="102">Э</text>
+<text class="big" x="780" y="97">Э</text>
+<text class="lbl" x="780" y="115">\</text>
 <text class="alt" x="845" y="91" text-anchor="end">Є</text>
 <text class="alt" x="845" y="114" text-anchor="end">є</text>
 <rect class="key" x="16" y="128" width="94" height="52" rx="6"/>
 <text class="lbl" x="23" y="171">Caps Lock</text>
 <rect class="key" x="114" y="128" width="52" height="52" rx="6"/>
-<text class="big" x="122" y="158">А</text>
+<text class="big" x="122" y="153">А</text>
+<text class="lbl" x="122" y="171">A</text>
 <text class="alt" x="159" y="147" text-anchor="end">Ї</text>
 <text class="alt" x="159" y="170" text-anchor="end">ї</text>
 <rect class="key" x="170" y="128" width="52" height="52" rx="6"/>
-<text class="big" x="178" y="158">С</text>
+<text class="big" x="178" y="153">С</text>
+<text class="lbl" x="178" y="171">S</text>
 <text class="alt" x="215" y="147" text-anchor="end">Ѕ</text>
 <text class="alt" x="215" y="170" text-anchor="end">ѕ</text>
 <rect class="key" x="226" y="128" width="52" height="52" rx="6"/>
-<text class="big" x="234" y="158">Д</text>
+<text class="big" x="234" y="153">Д</text>
+<text class="lbl" x="234" y="171">D</text>
 <text class="alt" x="271" y="147" text-anchor="end">Ђ</text>
 <text class="alt" x="271" y="170" text-anchor="end">ђ</text>
 <rect class="key" x="282" y="128" width="52" height="52" rx="6"/>
-<text class="big" x="290" y="158">Ф</text>
+<text class="big" x="290" y="153">Ф</text>
+<text class="lbl" x="290" y="171">F</text>
 <text class="alt" x="327" y="147" text-anchor="end">∆</text>
 <text class="alt" x="327" y="170" text-anchor="end">ƒ</text>
 <rect class="key" x="338" y="128" width="52" height="52" rx="6"/>
-<text class="big" x="346" y="158">Г</text>
+<text class="big" x="346" y="153">Г</text>
+<text class="lbl" x="346" y="171">G</text>
 <text class="alt" x="383" y="147" text-anchor="end">Ѓ</text>
 <text class="alt" x="383" y="170" text-anchor="end">ѓ</text>
 <rect class="key" x="394" y="128" width="52" height="52" rx="6"/>
-<text class="big" x="402" y="158">Ч</text>
+<text class="big" x="402" y="153">Ч</text>
+<text class="lbl" x="402" y="171">H</text>
 <text class="alt" x="439" y="147" text-anchor="end">Ґ</text>
 <text class="alt" x="439" y="170" text-anchor="end">ґ</text>
 <rect class="key" x="450" y="128" width="52" height="52" rx="6"/>
-<text class="big" x="458" y="158">Й</text>
+<text class="big" x="458" y="153">Й</text>
+<text class="lbl" x="458" y="171">J</text>
 <text class="alt" x="495" y="147" text-anchor="end">Ј</text>
 <text class="alt" x="495" y="170" text-anchor="end">ј</text>
 <rect class="key" x="506" y="128" width="52" height="52" rx="6"/>
-<text class="big" x="514" y="158">К</text>
+<text class="big" x="514" y="153">К</text>
+<text class="lbl" x="514" y="171">K</text>
 <text class="alt" x="551" y="147" text-anchor="end">Ќ</text>
 <text class="alt" x="551" y="170" text-anchor="end">ќ</text>
 <rect class="key" x="562" y="128" width="52" height="52" rx="6"/>
-<text class="big" x="570" y="158">Л</text>
+<text class="big" x="570" y="153">Л</text>
+<text class="lbl" x="570" y="171">L</text>
 <text class="alt" x="607" y="147" text-anchor="end">Љ</text>
 <text class="alt" x="607" y="170" text-anchor="end">љ</text>
 <rect class="key" x="618" y="128" width="52" height="52" rx="6"/>
@@ -181,28 +206,35 @@
 <text class="mid" x="94" y="226">&gt;</text>
 <text class="lbl" x="132" y="198" text-anchor="end">ISO</text>
 <rect class="key" x="142" y="184" width="52" height="52" rx="6"/>
-<text class="big" x="150" y="214">З</text>
+<text class="big" x="150" y="209">З</text>
+<text class="lbl" x="150" y="227">Z</text>
 <text class="alt" x="187" y="203" text-anchor="end">Џ</text>
 <text class="alt" x="187" y="226" text-anchor="end">џ</text>
 <rect class="key" x="198" y="184" width="52" height="52" rx="6"/>
-<text class="big" x="206" y="214">Х</text>
+<text class="big" x="206" y="209">Х</text>
+<text class="lbl" x="206" y="227">X</text>
 <text class="alt" x="243" y="226" text-anchor="end">≈</text>
 <rect class="key" x="254" y="184" width="52" height="52" rx="6"/>
-<text class="big" x="262" y="214">Ц</text>
+<text class="big" x="262" y="209">Ц</text>
+<text class="lbl" x="262" y="227">C</text>
 <text class="alt" x="299" y="226" text-anchor="end">©</text>
 <rect class="key" x="310" y="184" width="52" height="52" rx="6"/>
-<text class="big" x="318" y="214">В</text>
+<text class="big" x="318" y="209">В</text>
+<text class="lbl" x="318" y="227">V</text>
 <text class="alt" x="355" y="203" text-anchor="end">†</text>
 <text class="alt" x="355" y="226" text-anchor="end">√</text>
 <rect class="key" x="366" y="184" width="52" height="52" rx="6"/>
-<text class="big" x="374" y="214">Б</text>
+<text class="big" x="374" y="209">Б</text>
+<text class="lbl" x="374" y="227">B</text>
 <text class="alt" x="411" y="226" text-anchor="end">№</text>
 <rect class="key" x="422" y="184" width="52" height="52" rx="6"/>
-<text class="big" x="430" y="214">Н</text>
+<text class="big" x="430" y="209">Н</text>
+<text class="lbl" x="430" y="227">N</text>
 <text class="alt" x="467" y="203" text-anchor="end">Њ</text>
 <text class="alt" x="467" y="226" text-anchor="end">њ</text>
 <rect class="key" x="478" y="184" width="52" height="52" rx="6"/>
-<text class="big" x="486" y="214">М</text>
+<text class="big" x="486" y="209">М</text>
+<text class="lbl" x="486" y="227">M</text>
 <text class="alt" x="523" y="226" text-anchor="end">µ</text>
 <rect class="key" x="534" y="184" width="52" height="52" rx="6"/>
 <text class="mid" x="542" y="204">&lt;</text>
@@ -238,5 +270,5 @@
 <text class="lbl" x="723" y="283">Menu</text>
 <rect class="key" x="786" y="240" width="66" height="52" rx="6"/>
 <text class="lbl" x="793" y="283">Ctrl</text>
-<text class="lbl" x="16" y="314">Left: Shift / base.  <tspan class="alt">Right, coloured: Shift+AltGr / AltGr (Mac Option).</tspan>  Dashed key: ISO keyboards only.  Caps Lock = Shift Lock, as on the Mac.</text>
+<text class="lbl" x="16" y="314">Left: Shift / base, or a letter and its Latin key.  <tspan class="alt">Right, coloured: Shift+AltGr / AltGr (Mac Option).</tspan>  Dashed: ISO keyboards only.  Caps Lock = Shift Lock.</text>
 </svg>

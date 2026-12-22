@@ -54,6 +54,12 @@ jobs:
       - name: Test the .klc parser and generator
         run: .\tests\Test-Generator.ps1
 
+      - name: Check that the layout chart is current
+        run: |
+          .\tools\New-LayoutChart.ps1
+          git diff --exit-code -- docs/layout.svg
+          if ($LASTEXITCODE) { throw 'Run tools\New-LayoutChart.ps1 and commit docs\layout.svg.' }
+
       - name: Build all architectures
         env:
           RUN_NUMBER: ${{ github.run_number }}
@@ -157,7 +163,7 @@ jobs:
   release:
     if: github.ref_type == 'tag' && github.actor == github.repository_owner
     needs: install
-    runs-on: ${{ fromJSON(vars.LINUX_RUNNER || '"ubuntu-latest"') }}
+    runs-on: ubuntu-latest # a clean machine for the only job that can write
     timeout-minutes: 10
     permissions:
       contents: write # the GitHub release

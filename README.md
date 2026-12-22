@@ -5,12 +5,19 @@
 Apple's macOS **Russian – QWERTY** layout (called **Russian – Phonetic** before
 macOS renamed it; `com.apple.keylayout.Russian-Phonetic`) for Windows 10 and
 Windows 11 on **ARM64**, **x64** and **x86**. Every key, every Shift and Option
-combination and the Mac Caps Lock behaviour come from Apple's own layout data,
-and automated tests check them against Windows itself.
+combination and the Mac Caps Lock behaviour are the same as on a Mac:
+[400 of 400 values match](docs/sources.md#apples-data).
+
+Microsoft's own layout tool cannot build for ARM64, so here one `.klc` source is
+compiled to a native DLL for each architecture.
+[Every build](https://github.com/trukhinyuri/phonetic-ru-keyboard-windows8/actions/workflows/build.yml)
+is installed on x64 and ARM64 Windows, which then has to type the right character
+for every key.
 
 ![Russian – QWERTY (Mac) layout](docs/layout.svg)
 
-*Left: Shift / base. Right, coloured: Shift+AltGr / AltGr, the Mac Option layer.*
+*Left: Shift / base, or a letter above the Latin key it is on. Right, coloured:
+Shift+AltGr / AltGr, the Mac Option layer.*
 
 [Русская версия ниже](#по-русски).
 
@@ -18,15 +25,17 @@ and automated tests check them against Windows itself.
 
 1. Download `kbdrumph-<version>-setup.exe` from the
    [latest release](https://github.com/trukhinyuri/phonetic-ru-keyboard-windows8/releases/latest)
-   and run it. Approve the administrator prompt.
+   and run it. Approve the administrator prompt. The program is not code-signed:
+   if Windows shows *Windows protected your PC*, choose *More info > Run anyway*.
 2. Switch layouts with **Win+Space**. The layout is listed under Russian as
    *Russian - QWERTY (Mac)*. If an already running application does not pick it
    up, sign out and back in.
 
 To remove it, uninstall *Russian - QWERTY (Mac) keyboard layout* in
-*Settings > Apps > Installed apps*. If another account approved the
-administrator prompt when you uninstall, also remove the keyboard from your own
-language settings.
+*Settings > Apps > Installed apps*. This takes the keyboard out of the input
+methods of the account that runs the uninstaller. Anyone else who added it, or
+you if another account approved the administrator prompt, should remove it in
+their own language settings.
 
 For an unattended installation, run the setup program with
 `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`. It returns 0 on success, 7 when
@@ -56,8 +65,9 @@ is turned on, Windows may refuse to load them.
 ### Upgrading from 1.x
 
 The 1.x layouts use other DLL names, so 2.0 installs next to them instead of
-replacing them, and `install.cmd` warns when one is still present. To remove an
-old one:
+replacing them. `install.cmd` warns when one is still present. The setup program
+does not, so look for an older *Russian - Phonetic* entry in Win+Space. To
+remove an old one:
 
 1. Remove the old keyboard under *Settings > Time & language > Language &
    region > Russian > Keyboards*.
@@ -107,6 +117,8 @@ decision, including the few places where Windows differs from macOS.
 This project covers one layout. If you are used to a different one, these may
 suit you better:
 
+- **Already in Windows:** *Russian - Mnemonic*. Nothing to install, but some
+  letters are typed as sequences of keys.
 - **The standard Mac layout (ЙЦУКЕН, *Russian*):**
   [mac-keyboard-windows](https://github.com/itechmeat/mac-keyboard-windows),
   which also brings the Mac's Cmd shortcuts, or
@@ -114,6 +126,8 @@ suit you better:
 - **ЯВЕРТЫ:** [yaWERTY](https://github.com/githubcatw/yaWERTY).
 - **The phonetic layout from Ubuntu:**
   [russian-phonetic-keyboard](https://github.com/epoblaguev/russian-phonetic-keyboard).
+  It also has a Mac version with the same letters, without the Mac's Option
+  layer.
 
 ## Build from source
 
@@ -130,6 +144,9 @@ build tools and a **Windows SDK**.
 .\build.ps1 -Installer            # also out\kbdrumph-<version>-setup.exe, needs Inno Setup 6
 .\tests\Test-Setup.ps1            # installs, upgrades and removes it: use a test machine
 ```
+
+On a Mac, `swift tests/check-macos.swift` compares the test data with the layout
+that macOS itself uses.
 
 | Path | What it is |
 |---|---|
@@ -171,8 +188,8 @@ Pro 13 (2011) and later a MacBook Pro Retina 15 (2013) under Windows 8. In 2025
 an ARM64 workaround was added for a Surface Pro. Version 2.0 (2026) replaces
 all of them with a single layout taken from Apple's data and built for every
 architecture. The old layouts remain in the git history; a copy of Microsoft
-Keyboard Layout Creator that the ARM64 workaround had included was purged from
-it, because its licence does not allow redistribution. See
+Keyboard Layout Creator that the ARM64 workaround had included was removed from
+the branches and tags, because its licence does not allow redistribution. See
 [CHANGELOG.md](CHANGELOG.md).
 
 ## License
@@ -186,17 +203,25 @@ Microsoft.
 ## По-русски
 
 Раскладка **«Русская – QWERTY»** из macOS (раньше она называлась
-**«Русская – фонетическая»**) для Windows 10 и 11 на **ARM64**, **x64** и
-**x86**. Она повторяет Mac полностью. Все буквы на тех же местах. Слой Option
+**«Русская – фонетическая»**, её ещё зовут ЯШЕРТЫ) для Windows 10 и 11 на
+**ARM64**, **x64** и **x86**. Она повторяет Mac полностью. Все буквы на тех же местах. Слой Option
 доступен через правый <kbd>Alt</kbd> (<kbd>AltGr</kbd>): там `ё` (<kbd>AltGr</kbd>+<kbd>E</kbd>
 или <kbd>AltGr</kbd>+<kbd>2</kbd>), `₽` (<kbd>AltGr</kbd>+<kbd>R</kbd>), украинские,
 белорусские, сербские и македонские буквы, кавычки «ёлочки». Caps Lock
-работает, как на Mac: включает весь слой Shift.
+работает, как на Mac: включает весь слой Shift. Скобки `[` `]` набираются через
+<kbd>AltGr</kbd>+<kbd>9</kbd>/<kbd>0</kbd>, `{` `}` через
+<kbd>Shift</kbd>+<kbd>AltGr</kbd>+<kbd>9</kbd>/<kbd>0</kbd>, `\` через
+<kbd>Shift</kbd>+<kbd>AltGr</kbd>+<kbd>/</kbd>. Знаков `_ | ~` в раскладке нет,
+как и на Mac: для них переключитесь на английскую.
 
 **Установка:** скачайте `kbdrumph-<версия>-setup.exe` из раздела
 [Releases](https://github.com/trukhinyuri/phonetic-ru-keyboard-windows8/releases/latest),
-запустите и подтвердите запрос администратора. Переключение раскладок:
-<kbd>Win</kbd>+<kbd>Пробел</kbd>. Удаление: *Параметры > Приложения >
+запустите и подтвердите запрос администратора. У программы нет цифровой подписи.
+Если Windows покажет окно «Система Windows защитила ваш компьютер», нажмите
+*Подробнее > Выполнить в любом случае*. При включённом Smart App Control Windows
+может не загрузить раскладку. Переключение раскладок:
+<kbd>Win</kbd>+<kbd>Пробел</kbd>. Если какая-то программа не видит раскладку,
+выйдите из системы и войдите снова. Удаление: *Параметры > Приложения >
 Установленные приложения*. Тот же набор есть в виде zip-архива со скриптами
 `install.cmd` и `uninstall.cmd`. Старые версии 1.x
 устанавливаются отдельно, как их удалить, описано в разделе

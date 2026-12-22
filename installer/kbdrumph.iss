@@ -44,6 +44,10 @@ SolidCompression=yes
 Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
 
+[Messages]
+en.FinishedLabelNoIcons=[name] is installed. Press Win+Space to switch to it. If an open application does not offer it yet, sign out and back in.
+ru.FinishedLabelNoIcons=Раскладка [name] установлена. Переключиться на неё: Win+Пробел. Если открытая программа её ещё не видит, выйдите из системы и войдите снова.
+
 [CustomMessages]
 en.MachineFailed=The keyboard layout could not be installed.
 ru.MachineFailed=Не удалось установить раскладку.

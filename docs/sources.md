@@ -14,12 +14,20 @@ where Windows and macOS differ.
 | The same file for Mac OS X 10.4 ([CLDR release-24](https://raw.githubusercontent.com/unicode-org/cldr/release-24/keyboards/osx/ru-t-k0-osx-qwerty.xml)) | Shows the only difference between 10.4 and 10.9: Option+<kbd>-</kbd> was `–` and is now `-` |
 | `.keylayout` dumps of the system layout made with Apple's `kluchrtoxml` (via Ukelele "New from current input source"), dated 2015–2025 | Confirm that the 10.9 data is still current, with one change: Option+<kbd>R</kbd> types `₽` (it was `®`, which remains on Shift+Option+<kbd>R</kbd>). Apple added the rouble sign in 2014–2015, when MacBooks started shipping with `₽` printed on the Р key. |
 
-Each value that the sources disagreed on was checked again by two independent
-reviews against the raw data: Option+<kbd>R</kbd>, Option and Shift+Option+<kbd>-</kbd>,
-Option+<kbd>3</kbd>/<kbd>4</kbd>, the unshifted <kbd>'</kbd> key and the keypad
-decimal key. [`tests/macos-russian-qwerty.json`](../tests/macos-russian-qwerty.json)
-records the resulting value for each key and state, and the tests compare the
-built layout against it.
+[`tests/macos-russian-qwerty.json`](../tests/macos-russian-qwerty.json) records
+the resulting value for each key and state, and the tests compare the built
+layout against it.
+
+To check the file against the layout that macOS itself uses, run this on a Mac:
+
+```console
+$ swift tests/check-macos.swift
+400 of 400 values match macOS Version 27.3 (Build 26C62)
+```
+
+It asks macOS for 50 keys in 8 modifier states each, prints every difference and
+fails if there is one. The keypad decimal key and the Control columns are not
+among them.
 
 Third-party sources were consulted only for cross-checking and are **not**
 used: the xkeyboard-config `ru(phonetic_mac)` variant (its levels 3/4 add `№`,
