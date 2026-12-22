@@ -10,6 +10,12 @@ trim_trailing_whitespace = true
 [*.{cmd,ps1,psm1}]
 end_of_line = crlf
 
+[*.iss]
+# Inno Setup reads the Russian messages as UTF-8 because of the BOM.
+charset = utf-8-bom
+end_of_line = crlf
+indent_size = 2
+
 [*.klc]
 # MSKLC format: UTF-16LE with BOM, tab separated (see .gitattributes).
 charset = utf-16le

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.1.0 – unreleased
+
+- A setup program, `kbdrumph-<version>-setup.exe`, for ARM64, x64 and x86. It
+  installs without questions, can run unattended, and the layout can be removed
+  from *Settings > Apps*. It runs the same scripts as the zip package, which
+  stays available.
+- GitHub Actions installs, upgrades and removes the layout with the setup
+  program on x64 and ARM64, and checks that a blocked installation leaves
+  nothing behind.
+- The layout itself has not changed.
+
 ## 2.0.0 – 2026-10-25
 
 A rewrite. One layout, *Russian - QWERTY (Mac)* (`kbdrumph.dll`), replaces all

@@ -13,6 +13,8 @@
          x86    32-bit Windows (System32)
          wow64  32-bit DLL with 64-bit table pointers (SysWOW64 on x64 and ARM64)
     4. With -Package, stages out\package and zips it with the installer.
+    5. With -Installer, also compiles installer\kbdrumph.iss into a setup
+       program from the staged package. This needs Inno Setup 6.
 
     Requirements: Visual Studio 2022 or newer (Build Tools are enough) with the
     "MSVC x64/x86 build tools" and "MSVC ARM64 build tools" components and a
@@ -22,6 +24,8 @@
     .\build.ps1
 .EXAMPLE
     .\build.ps1 -Package -BuildNumber 42
+.EXAMPLE
+    .\build.ps1 -Installer
 #>
 [CmdletBinding()]
 param(
@@ -31,6 +35,7 @@ param(
     [string]$OutDir,
     [int]$BuildNumber = 0,
     [switch]$Package,
+    [switch]$Installer,
     [switch]$Clean
 )
 
@@ -47,6 +52,8 @@ if (-not $OutDir) { $OutDir = Join-Path $PSScriptRoot 'out' }
 $Layout = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Layout)
 $OutDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutDir)
 
+if ($Installer) { $Package = $true }   # Setup is made from the staged package.
+
 if ($Clean -and (Test-Path -LiteralPath $OutDir)) {
     # Delete only what the build and the tests create, never a whole folder
     # that a mistyped -OutDir points at.
@@ -54,7 +61,7 @@ if ($Clean -and (Test-Path -LiteralPath $OutDir)) {
         $d = Join-Path $OutDir $sub
         if (Test-Path -LiteralPath $d) { Remove-Item -LiteralPath $d -Recurse -Force }
     }
-    Get-ChildItem -LiteralPath $OutDir -File | Where-Object { $_.Name -match '^[A-Za-z0-9_]+-\d+\.\d+\.\d+\.zip(\.sha256)?$' } | Remove-Item -Force
+    Get-ChildItem -LiteralPath $OutDir -File | Where-Object { $_.Name -match '^[A-Za-z0-9_]+-\d+\.\d+\.\d+(\.zip|-setup\.exe)(\.sha256)?$' } | Remove-Item -Force
 }
 Write-Host "Host: $(Get-HostArch); toolset: $(Find-VcVarsAll)"
 
@@ -68,6 +75,22 @@ Write-Host ('Layout: {0} "{1}", locale {2:x8}, version {3}.{4}' -f $klc.Name, $k
 # "return &KbdTables" whose code win32k recognises on every architecture.
 $cflags = @('/nologo', '/c', '/W4', '/WX', '/O1', '/GS-', '/Zl', '/Brepro', '/utf-8',
     '/DUNICODE', '/D_UNICODE', '/D_WIN32_WINNT=0x0A00', '/DWINVER=0x0A00')
+
+function Write-Sha256([string]$Path) {
+    $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $Path).Hash.ToLowerInvariant()
+    [IO.File]::WriteAllText("$Path.sha256", "$hash  $(Split-Path $Path -Leaf)`n")
+}
+
+function Find-InnoSetup {
+    $command = Get-Command ISCC.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($command) { return $command.Path }
+    foreach ($root in ${env:ProgramFiles(x86)}, $env:ProgramFiles, (Join-Path $env:LOCALAPPDATA 'Programs')) {
+        if (-not $root) { continue }
+        $iscc = Join-Path $root 'Inno Setup 6\ISCC.exe'
+        if (Test-Path -LiteralPath $iscc) { return $iscc }
+    }
+    throw 'Inno Setup 6 was not found. Get it from https://jrsoftware.org/isdl.php or run: winget install JRSoftware.InnoSetup'
+}
 
 foreach ($t in $Target) {
     $def = Get-BuildTarget $t
@@ -120,7 +143,7 @@ if ($Package) {
         $null = New-Item -ItemType Directory -Force -Path (Join-Path $pkg $t)
         Copy-Item (Join-Path $OutDir "bin\$t\$name.dll") (Join-Path $pkg $t)
     }
-    Copy-Item (Join-Path $PSScriptRoot 'installer\*') $pkg
+    Copy-Item (Join-Path $PSScriptRoot 'installer\*') $pkg -Exclude '*.iss'
     Copy-Item $Layout $pkg
     Copy-Item (Join-Path $PSScriptRoot 'LICENSE'), (Join-Path $PSScriptRoot 'NOTICE') $pkg
 
@@ -141,7 +164,15 @@ if ($Package) {
     } finally {
         $archive.Dispose()
     }
-    $hash = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLowerInvariant()
-    [IO.File]::WriteAllText("$zip.sha256", "$hash  $(Split-Path $zip -Leaf)`n")
+    Write-Sha256 $zip
     Write-Host "Package: $zip"
+}
+
+if ($Installer) {
+    $iscc = Find-InnoSetup
+    & $iscc '/Qp' "/DAppVersion=$version" "/DPackageDir=$pkg" "/O$OutDir" "/F$name-$version-setup" (Join-Path $PSScriptRoot 'installer\kbdrumph.iss')
+    if ($LASTEXITCODE -ne 0) { throw "ISCC.exe failed with exit code $LASTEXITCODE." }
+    $setup = Join-Path $OutDir "$name-$version-setup.exe"
+    Write-Sha256 $setup
+    Write-Host "Setup: $setup"
 }
