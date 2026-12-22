@@ -105,7 +105,9 @@ $code = Invoke-Setup
 Assert ($code -eq 0) "a second setup returns 0 (got $code)"
 Assert ((@(Get-Klid) -join ',') -eq $klid[0]) 'the layout keeps its identifier'
 Assert (@(Get-InputTip $klid[0]).Count -eq 1) 'the layout is in the input methods once'
-Assert (@(Get-AppEntry).Count -eq 1) 'still one installed app is listed'
+# Setup creates the entry again, so the one read before the upgrade is gone.
+$app = @(Get-AppEntry)
+Assert ($app.Count -eq 1) 'still one installed app is listed'
 
 # 4. Uninstallation. The uninstaller continues from a copy in the temp folder,
 # so wait for the last thing it removes: its own file.
