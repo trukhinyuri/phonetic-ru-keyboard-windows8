@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1.0 – unreleased
+## 2.1.0 – 2026-12-23
 
 - A setup program, `kbdrumph-<version>-setup.exe`, for ARM64, x64 and x86. It
   installs without questions, can run unattended, and the layout can be removed
