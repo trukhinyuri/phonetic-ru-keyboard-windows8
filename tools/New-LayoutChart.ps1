@@ -6,7 +6,7 @@
 .DESCRIPTION
     Each key shows: Shift (top left), base (bottom left), Shift+AltGr (top
     right, accent colour) and AltGr (bottom right, accent colour). Letters show
-    only their capital, as on a keycap. The ISO key next to Left Shift is drawn
+    only their capital, as on a keycap, above the Latin key. The ISO key next to Left Shift is drawn
     dashed because ANSI keyboards do not have it.
 #>
 [CmdletBinding()]
@@ -29,6 +29,9 @@ $klc = Read-KlcLayout -Path $Layout
 $states = @($klc.ShiftStates)
 $byScancode = @{}
 foreach ($k in $klc.Keys) { $byScancode[$k.Scancode] = $k }
+
+# What a US keyboard shows on the keys that are not named after a letter.
+$latin = @{ OEM_3 = '`'; OEM_MINUS = '-'; OEM_PLUS = '='; OEM_4 = '['; OEM_6 = ']'; OEM_5 = '\'; OEM_1 = ';'; OEM_7 = "'" }
 
 # Rows of [scancode or label, width in key units].
 $rows = @(
@@ -63,11 +66,12 @@ $sb = New-Object System.Text.StringBuilder
 function Add-Line([string]$s) { [void]$sb.Append($s).Append("`n") }
 Add-Line "<svg xmlns=`"http://www.w3.org/2000/svg`" viewBox=`"0 0 $width $height`" width=`"$width`" height=`"$height`" role=`"img`" aria-label=`"$([Security.SecurityElement]::Escape($klc.Description)) keyboard layout`">"
 Add-Line '<style>'
+# Viewers that do not know var() use the plain colour before it.
 Add-Line '  svg { --bg: #ffffff; --key: #f3f4f6; --edge: #c9ccd1; --ink: #1f2328; --dim: #6e7781; --accent: #b4235a; }'
 Add-Line '  @media (prefers-color-scheme: dark) { svg { --bg: #0d1117; --key: #1c2128; --edge: #3d444d; --ink: #e6edf3; --dim: #8b949e; --accent: #f778ba; } }'
-Add-Line '  .bg { fill: var(--bg); } .key { fill: var(--key); stroke: var(--edge); stroke-width: 1; } .iso { stroke-dasharray: 4 3; }'
-Add-Line '  text { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; fill: var(--ink); }'
-Add-Line '  .big { font-size: 20px; } .mid { font-size: 15px; } .alt { font-size: 13px; fill: var(--accent); } .lbl { font-size: 11px; fill: var(--dim); }'
+Add-Line '  .bg { fill: #ffffff; fill: var(--bg); } .key { fill: #f3f4f6; fill: var(--key); stroke: #c9ccd1; stroke: var(--edge); stroke-width: 1; } .iso { stroke-dasharray: 4 3; }'
+Add-Line '  text { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; fill: #1f2328; fill: var(--ink); }'
+Add-Line '  .big { font-size: 20px; } .mid { font-size: 15px; } .alt { font-size: 13px; fill: #b4235a; fill: var(--accent); } .lbl { font-size: 11px; fill: #6e7781; fill: var(--dim); }'
 Add-Line '</style>'
 Add-Line "<rect class=`"bg`" x=`"0`" y=`"0`" width=`"$width`" height=`"$height`" rx=`"10`"/>"
 
@@ -91,7 +95,10 @@ foreach ($row in $rows) {
             $shiftAlt = Get-Text (Get-Column $k 7)
             $isLetter = $base -and $shift -and ($base -cne $shift) -and ($base.ToUpperInvariant() -ceq $shift)
             if ($isLetter) {
-                Add-Line ('<text class="big" x="{0}" y="{1}">{2}</text>' -f ($x + 8), ($y + 30), $shift)
+                Add-Line ('<text class="big" x="{0}" y="{1}">{2}</text>' -f ($x + 8), ($y + 25), $shift)
+                $label = $k.Vk
+                if ($latin.ContainsKey($label)) { $label = $latin[$label] }
+                Add-Line ('<text class="lbl" x="{0}" y="{1}">{2}</text>' -f ($x + 8), ($y + $h - 9), [Security.SecurityElement]::Escape($label))
             } else {
                 if ($shift -and $shift -cne $base) { Add-Line ('<text class="mid" x="{0}" y="{1}">{2}</text>' -f ($x + 8), ($y + 20), $shift) }
                 if ($base) { Add-Line ('<text class="mid" x="{0}" y="{1}">{2}</text>' -f ($x + 8), ($y + $h - 10), $base) }
@@ -106,7 +113,7 @@ foreach ($row in $rows) {
     $y += $u
 }
 $legendY = $y + 18
-Add-Line ('<text class="lbl" x="{0}" y="{1}">Left: Shift / base.  <tspan class="alt">Right, coloured: Shift+AltGr / AltGr (Mac Option).</tspan>  Dashed key: ISO keyboards only.  Caps Lock = Shift Lock, as on the Mac.</text>' -f $pad, $legendY)
+Add-Line ('<text class="lbl" x="{0}" y="{1}">Left: Shift / base, or a letter and its Latin key.  <tspan class="alt">Right, coloured: Shift+AltGr / AltGr (Mac Option).</tspan>  Dashed: ISO keyboards only.  Caps Lock = Shift Lock.</text>' -f $pad, $legendY)
 Add-Line '</svg>'
 
 $null = New-Item -ItemType Directory -Force -Path (Split-Path $OutFile)

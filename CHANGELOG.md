@@ -15,6 +15,10 @@
 - Fixed: messages of the elevated step were unreadable on a Russian Windows.
 - The package is built once, and the files that are published are the ones that
   were installed and tested. Releases carry a signed build provenance.
+- `tests/check-macos.swift` compares the test data with the layout on a Mac.
+- The layout chart shows the Latin key of each letter.
+- The repository is now called `russian-phonetic-keyboard-windows`. Links to the
+  old name, `phonetic-ru-keyboard-windows8`, still work.
 - The layout itself has not changed.
 
 ## 2.0.0 – 2026-10-25
@@ -65,8 +69,8 @@ the earlier per-MacBook layouts.
   an MSKLC build.
 - Removed from the repository:
   - the vendored copy of Microsoft Keyboard Layout Creator, whose licence does
-    not allow redistribution (it was also purged from the git history, which
-    rewrote the commits from 2025-02-02 on);
+    not allow redistribution (it was also removed from the history of the
+    branches and tags, which rewrote the commits from 2025-02-02 on);
   - committed build output;
   - a broken submodule;
   - a file whose name is invalid on Windows (`...:Zone.Identifier`), which made

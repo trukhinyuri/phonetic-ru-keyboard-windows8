@@ -14,7 +14,7 @@
 #endif
 
 #define AppName "Russian - QWERTY (Mac) keyboard layout"
-#define AppUrl "https://github.com/trukhinyuri/phonetic-ru-keyboard-windows8"
+#define AppUrl "https://github.com/trukhinyuri/russian-phonetic-keyboard-windows"
 
 [Setup]
 AppId={{BACEDB74-F1BA-4600-8E29-C74C7D45E3A7}
@@ -43,6 +43,10 @@ SolidCompression=yes
 [Languages]
 Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
+
+[Messages]
+en.FinishedLabelNoIcons=[name] is installed. Press Win+Space to switch to it. If an open application does not offer it yet, sign out and back in.
+ru.FinishedLabelNoIcons=Раскладка [name] установлена. Переключиться на неё: Win+Пробел. Если открытая программа её ещё не видит, выйдите из системы и войдите снова.
 
 [CustomMessages]
 en.MachineFailed=The keyboard layout could not be installed.

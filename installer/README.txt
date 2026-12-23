@@ -39,4 +39,4 @@ The layout DLLs are not code-signed. If Smart App Control is turned on,
 Windows may refuse to load them.
 
 Project page, layout chart and source:
-https://github.com/trukhinyuri/phonetic-ru-keyboard-windows8
+https://github.com/trukhinyuri/russian-phonetic-keyboard-windows
