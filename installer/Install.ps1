@@ -102,25 +102,37 @@ function Get-InstalledKlid {
     $null
 }
 
+function Remove-LoadedFile([string]$Path) {
+    # Windows does not delete a layout DLL that is loaded, but renames it. Only
+    # the new name is deleted at the next restart, so a layout that is installed
+    # again before that keeps its DLL.
+    $old = "$Path.$([DateTime]::UtcNow.ToString('yyyyMMddHHmmssfff')).old"
+    Move-Item -LiteralPath $Path -Destination $old
+    if (-not ('KbdInstall.Native' -as [type])) {
+        Add-Type -Namespace KbdInstall -Name Native -MemberDefinition '[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] public static extern bool MoveFileEx(string existing, string replacement, int flags);'
+    }
+    # PowerShell turns $null into '' for a string parameter, which MoveFileEx refuses.
+    if (-not [KbdInstall.Native]::MoveFileEx($old, [NullString]::Value, 4)) { # MOVEFILE_DELAY_UNTIL_REBOOT
+        Write-Step "  $old is left behind: Windows did not accept it for deletion at the next restart"
+    }
+}
+
 function Install-LayoutFile([string]$Source, [string]$Directory) {
     if (-not (Test-Path -LiteralPath $Source)) { throw "Missing $Source - is the package complete?" }
     $target = Join-Path $Directory $LayoutFile
+    # Copy first: a full disk or a virus scanner then stops the installation
+    # while the old file is still in place.
+    $new = "$target.new"
+    Copy-Item -LiteralPath $Source -Destination $new -Force
+    Unblock-File -LiteralPath $new   # drop any "downloaded from the Internet" mark copied with the file
     if (Test-Path -LiteralPath $target) {
         try { Remove-Item -LiteralPath $target -Force }
         catch {
-            # The layout is loaded by the system: move the old file aside and
-            # let Windows delete it on the next restart.
-            $old = "$target.$([DateTime]::UtcNow.ToString('yyyyMMddHHmmss')).old"
-            Move-Item -LiteralPath $target -Destination $old -Force
-            if (-not ('KbdInstall.Native' -as [type])) {
-                Add-Type -Namespace KbdInstall -Name Native -MemberDefinition '[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] public static extern bool MoveFileEx(string existing, string replacement, int flags);'
-            }
-            [void][KbdInstall.Native]::MoveFileEx($old, $null, 4) # MOVEFILE_DELAY_UNTIL_REBOOT
+            Remove-LoadedFile $target
             Write-Step "  the previous $LayoutFile was in use; restart Windows to finish replacing it"
         }
     }
-    Copy-Item -LiteralPath $Source -Destination $target -Force
-    Unblock-File -LiteralPath $target   # drop any "downloaded from the Internet" mark copied with the file
+    Move-Item -LiteralPath $new -Destination $target
     Write-Step "  $target"
 }
 
@@ -208,7 +220,7 @@ function Invoke-ElevatedStep {
         if ($PSVersionTable.PSEdition -eq 'Core') { $exe = 'pwsh.exe' }
         $proc = Start-Process -FilePath (Join-Path $PSHOME $exe) -Verb RunAs -Wait -PassThru -ArgumentList @(
             '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$script`"", '-MachineOnly', '-LogFile', "`"$log`"")
-        if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log | ForEach-Object { Write-Host $_ } }
+        if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log -Encoding UTF8 | ForEach-Object { Write-Host $_ } }
         if ($proc.ExitCode -ne 0) { throw "The elevated installation step failed (exit code $($proc.ExitCode))." }
     } finally {
         Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue

@@ -9,6 +9,10 @@
 - GitHub Actions installs, upgrades and removes the layout with the setup
   program on x64 and ARM64, and checks that a blocked installation leaves
   nothing behind.
+- Fixed: removing the layout while an application had it loaded stopped half
+  way and left the 32-bit DLL behind. The loaded DLL is now renamed and deleted
+  at the next restart, for upgrades too.
+- Fixed: messages of the elevated step were unreadable on a Russian Windows.
 - The package is built once, and the files that are published are the ones that
   were installed and tested. Releases carry a signed build provenance.
 - The layout itself has not changed.
