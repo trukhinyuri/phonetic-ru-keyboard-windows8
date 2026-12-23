@@ -9,6 +9,8 @@
 - GitHub Actions installs, upgrades and removes the layout with the setup
   program on x64 and ARM64, and checks that a blocked installation leaves
   nothing behind.
+- The package is built once, and the files that are published are the ones that
+  were installed and tested. Releases carry a signed build provenance.
 - The layout itself has not changed.
 
 ## 2.0.0 – 2026-10-25
