@@ -16,17 +16,27 @@ and automated tests check them against Windows itself.
 
 ## Install
 
-1. Download `kbdrumph-<version>.zip` from the
+1. Download `kbdrumph-<version>-setup.exe` from the
    [latest release](https://github.com/trukhinyuri/phonetic-ru-keyboard-windows8/releases/latest)
-   (or the `package` artifact of the latest
-   [build](https://github.com/trukhinyuri/phonetic-ru-keyboard-windows8/actions/workflows/build.yml)).
-2. Extract it to a folder on a local disk and double-click **`install.cmd`**.
-   Approve the administrator prompt.
-3. Switch layouts with **Win+Space**. The layout is listed under Russian as
+   and run it. Approve the administrator prompt.
+2. Switch layouts with **Win+Space**. The layout is listed under Russian as
    *Russian - QWERTY (Mac)*. If an already running application does not pick it
    up, sign out and back in.
 
-To remove it, run **`uninstall.cmd`** from the same folder.
+To remove it, uninstall *Russian - QWERTY (Mac) keyboard layout* in
+*Settings > Apps > Installed apps*. If another account approved the
+administrator prompt when you uninstall, also remove the keyboard from your own
+language settings.
+
+For an unattended installation, run the setup program with
+`/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`. It returns 0 on success, 7 when
+nothing was installed and 10 when the layout is installed but could not be
+added to your input methods.
+
+**Zip package.** `kbdrumph-<version>.zip` holds the same DLLs and scripts, which
+you can read before you run them. Extract it to a folder on a local disk and
+double-click `install.cmd`, or `uninstall.cmd` to remove the layout. Use the
+same package to remove the layout as you used to install it.
 
 The installer works on every Windows architecture and only touches what it
 installs. It places the native DLL in `System32` and the 32-bit (WOW64) DLL in
@@ -38,7 +48,8 @@ Your other languages and keyboards are left as they are. Running it again
 upgrades an installed copy in place. From PowerShell you can also run
 `powershell -ExecutionPolicy Bypass -File .\Install.ps1` (or `Uninstall.ps1`).
 
-The DLLs are not code-signed, like every layout made with MSKLC. If
+The DLLs and the setup program are not code-signed, so SmartScreen may warn
+about the download. The SHA-256 of each file is next to it in the release. If
 [Smart App Control](https://support.microsoft.com/topic/what-is-smart-app-control-285ea03d-fa88-4d56-882e-6698afdb7003)
 is turned on, Windows may refuse to load them.
 
@@ -91,6 +102,19 @@ Some practical notes:
 [docs/sources.md](docs/sources.md) lists the data sources and explains each
 decision, including the few places where Windows differs from macOS.
 
+## Other Russian layouts for Windows
+
+This project covers one layout. If you are used to a different one, these may
+suit you better:
+
+- **The standard Mac layout (ЙЦУКЕН, *Russian*):**
+  [mac-keyboard-windows](https://github.com/itechmeat/mac-keyboard-windows),
+  which also brings the Mac's Cmd shortcuts, or
+  [kbdwinmac](https://github.com/Thedimka/kbdwinmac).
+- **ЯВЕРТЫ:** [yaWERTY](https://github.com/githubcatw/yaWERTY).
+- **The phonetic layout from Ubuntu:**
+  [russian-phonetic-keyboard](https://github.com/epoblaguev/russian-phonetic-keyboard).
+
 ## Build from source
 
 You need Windows 10 or 11 (x64 or ARM64) and Visual Studio 2022 or newer. The
@@ -103,6 +127,8 @@ build tools and a **Windows SDK**.
 .\tests\Test-Tables.ps1           # all architectures contain identical tables
 .\tests\Test-Layout.ps1           # every key and modifier state matches macOS
 .\tests\Test-Layout.ps1 -Mode Installed   # the same, asked from Windows (after installing)
+.\build.ps1 -Installer            # also out\kbdrumph-<version>-setup.exe, needs Inno Setup 6
+.\tests\Test-Setup.ps1            # installs, upgrades and removes it: use a test machine
 ```
 
 | Path | What it is |
@@ -110,7 +136,7 @@ build tools and a **Windows SDK**.
 | [`layout/kbdrumph.klc`](layout/kbdrumph.klc) | The layout source, in Microsoft Keyboard Layout Creator 1.4 format. It opens in MSKLC. |
 | [`tools/KbdLayout.psm1`](tools/KbdLayout.psm1) | Turns the `.klc` file into the C tables, resources and exports of a layout DLL, with the same tables MSKLC's own compiler produces. |
 | [`build.ps1`](build.ps1) | Builds `arm64` (ARM64X, like Windows' own ARM64 layouts), `amd64`, `x86` and `wow64` DLLs with MSVC. |
-| [`installer/`](installer) | `Install.ps1` / `Uninstall.ps1` and the double-click `.cmd` wrappers. |
+| [`installer/`](installer) | `Install.ps1` / `Uninstall.ps1`, the double-click `.cmd` wrappers and the Inno Setup script. The setup program runs the same two scripts. |
 | [`tests/`](tests) | Generator regression cases, table comparison across architectures, and key-by-key checks against [`macos-russian-qwerty.json`](tests/macos-russian-qwerty.json), Apple's layout transcribed per key and modifier state. |
 | [`tools/kbddump/`](tools/kbddump) | A small tool that prints all tables of a layout DLL. |
 | [`tools/New-LayoutChart.ps1`](tools/New-LayoutChart.ps1) | Draws `docs/layout.svg` from the `.klc` file. |
@@ -127,8 +153,8 @@ reads. The table test compiles the same file with MSKLC's `kbdutool` (pass
 GitHub Actions runs on every push to `master`, every pull request and every
 `v*` tag, on x64 and on native ARM64 Windows. It runs the generator tests,
 builds all architectures, compares their tables, checks every key against
-macOS, installs the layout,
-checks it again through `ToUnicodeEx`, uninstalls it, and publishes a release
+macOS, installs the layout, checks it again through `ToUnicodeEx` and
+uninstalls it, does the same with the setup program, and publishes a release
 for every `v*` tag. The MSKLC comparison does not run in CI, because MSKLC
 cannot be redistributed. After changing `tools/KbdLayout.psm1`, install MSKLC
 from Microsoft and run `tests\Test-Tables.ps1 -KbdUtool <path to kbdutool.exe>`
@@ -163,12 +189,11 @@ Microsoft.
 белорусские, сербские и македонские буквы, кавычки «ёлочки». Caps Lock
 работает, как на Mac: включает весь слой Shift.
 
-**Установка:** скачайте `kbdrumph-<версия>.zip` из раздела
-[Releases](https://github.com/trukhinyuri/phonetic-ru-keyboard-windows8/releases/latest)
-(или артефакт `package` последней
-[сборки](https://github.com/trukhinyuri/phonetic-ru-keyboard-windows8/actions/workflows/build.yml)),
-распакуйте его в папку на локальном диске, запустите `install.cmd` и
-подтвердите запрос администратора. Переключение раскладок:
-<kbd>Win</kbd>+<kbd>Пробел</kbd>. Удаление: `uninstall.cmd`. Старые версии 1.x
+**Установка:** скачайте `kbdrumph-<версия>-setup.exe` из раздела
+[Releases](https://github.com/trukhinyuri/phonetic-ru-keyboard-windows8/releases/latest),
+запустите и подтвердите запрос администратора. Переключение раскладок:
+<kbd>Win</kbd>+<kbd>Пробел</kbd>. Удаление: *Параметры > Приложения >
+Установленные приложения*. Тот же набор есть в виде zip-архива со скриптами
+`install.cmd` и `uninstall.cmd`. Старые версии 1.x
 устанавливаются отдельно, как их удалить, описано в разделе
 [Upgrading from 1.x](#upgrading-from-1x).

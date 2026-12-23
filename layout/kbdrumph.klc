@@ -8,7 +8,7 @@ LOCALENAME	"ru-RU"
 
 LOCALEID	"00000419"
 
-VERSION	2.0
+VERSION	2.1
 
 // Apple macOS "Russian - QWERTY" (com.apple.keylayout.Russian-Phonetic) for
 // Windows. Mac Option = AltGr (Right Alt). Caps Lock behaves as on the Mac:

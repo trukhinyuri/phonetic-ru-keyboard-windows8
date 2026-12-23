@@ -39,7 +39,7 @@ jobs:
             $klcVersion = (Read-KlcLayout .\layout\kbdrumph.klc).Version
             if ($klcVersion -ne $Matches[1]) { throw "Tag ${{ github.ref_name }} does not match VERSION $klcVersion in layout\kbdrumph.klc" }
           }
-          .\build.ps1 -Package -BuildNumber $build
+          .\build.ps1 -Installer -BuildNumber $build
 
       - name: Check the package
         run: |
@@ -74,6 +74,9 @@ jobs:
           $left = @(foreach ($lang in Get-WinUserLanguageList) { $lang.InputMethodTips | Where-Object { $_ -like "*:$klid" } })
           if ($left.Count) { throw "Input methods left after uninstall: $($left -join ', ')" }
 
+      - name: Install, upgrade and remove with the setup program
+        run: .\tests\Test-Setup.ps1
+
       # The ARM64 runner is the one that loads and tests all four DLLs
       # (x64 and x86 under emulation), so it provides the released package.
       - name: Upload package
@@ -84,6 +87,8 @@ jobs:
           path: |
             out/*.zip
             out/*.zip.sha256
+            out/*-setup.exe
+            out/*-setup.exe.sha256
           if-no-files-found: error
 
   release:
@@ -99,4 +104,4 @@ jobs:
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" *.zip *.zip.sha256 --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" *.zip *.zip.sha256 *-setup.exe *-setup.exe.sha256 --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
